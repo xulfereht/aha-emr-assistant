@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aha-light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AHA EMR Assistant</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: [
+                'Pretendard Variable',
+                'Pretendard',
+                '-apple-system',
+                'BlinkMacSystemFont',
+                'system-ui',
+                'Roboto',
+                'Helvetica Neue',
+                'Segoe UI',
+                'Apple SD Gothic Neo',
+                'Noto Sans KR',
+                'Malgun Gothic',
+                'Apple Color Emoji',
+                'Segoe UI Emoji',
+                'Segoe UI Symbol',
+                'sans-serif',
+              ],
+            },
+            borderRadius: {
+              lg: `var(--radius)`,
+              md: `calc(var(--radius) - 2px)`,
+              sm: 'calc(var(--radius) - 4px)',
+            },
+            colors: {
+              border: 'hsl(var(--border))',
+              input: 'hsl(var(--input))',
+              ring: 'hsl(var(--ring))',
+              background: 'hsl(var(--background))',
+              foreground: 'hsl(var(--foreground))',
+              surface: {
+                DEFAULT: 'hsl(var(--surface))',
+                foreground: 'hsl(var(--surface-foreground))',
+              },
+              primary: {
+                DEFAULT: 'hsl(var(--primary))',
+                foreground: 'hsl(var(--primary-foreground))',
+                subtle: 'hsl(var(--primary-subtle))',
+                strong: 'hsl(var(--primary-strong))',
+                border: 'hsl(var(--primary-border))',
+              },
+              secondary: {
+                DEFAULT: 'hsl(var(--secondary))',
+                foreground: 'hsl(var(--secondary-foreground))',
+                subtle: 'hsl(var(--secondary-subtle))',
+                strong: 'hsl(var(--secondary-strong))',
+                border: 'hsl(var(--secondary-border))',
+              },
+              destructive: {
+                DEFAULT: 'hsl(var(--destructive))',
+                foreground: 'hsl(var(--destructive-foreground))',
+                subtle: 'hsl(var(--destructive-subtle))',
+                strong: 'hsl(var(--destructive-strong))',
+                border: 'hsl(var(--destructive-border))',
+              },
+              success: {
+                DEFAULT: 'hsl(var(--success))',
+                foreground: 'hsl(var(--success-foreground))',
+                subtle: 'hsl(var(--success-subtle))',
+                strong: 'hsl(var(--success-strong))',
+                border: 'hsl(var(--success-border))',
+              },
+              warning: {
+                DEFAULT: 'hsl(var(--warning))',
+                foreground: 'hsl(var(--warning-foreground))',
+                subtle: 'hsl(var(--warning-subtle))',
+                strong: 'hsl(var(--warning-strong))',
+                border: 'hsl(var(--warning-border))',
+              },
+              info: {
+                DEFAULT: 'hsl(var(--info))',
+                foreground: 'hsl(var(--info-foreground))',
+                subtle: 'hsl(var(--info-subtle))',
+                strong: 'hsl(var(--info-strong))',
+                border: 'hsl(var(--info-border))',
+              },
+              muted: {
+                DEFAULT: 'hsl(var(--muted))',
+                foreground: 'hsl(var(--muted-foreground))',
+              },
+              accent: {
+                DEFAULT: 'hsl(var(--accent))',
+                foreground: 'hsl(var(--accent-foreground))',
+              },
+              popover: {
+                DEFAULT: 'hsl(var(--popover))',
+                foreground: 'hsl(var(--popover-foreground))',
+              },
+              card: {
+                DEFAULT: 'hsl(var(--card))',
+                foreground: 'hsl(var(--card-foreground))',
+              },
+            }
+          },
+        },
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.17.0",
+    "zustand": "https://aistudiocdn.com/zustand@^4.5.4",
+    "zustand/": "https://aistudiocdn.com/zustand@^4.5.4/"
+  }
+}
+</script>
+<style id="app-themes"></style>
+<style>
+  ::selection {
+    background-color: hsl(var(--primary-subtle));
+    color: hsl(var(--primary-strong));
+  }
+
+  .modal-enter {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  .modal-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+  .modal-exit {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .modal-exit-active {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 200ms ease-in, transform 200ms ease-in;
+  }
+
+  @keyframes fadeInBottom {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .animate-fade-in {
+    animation: fadeInBottom 0.3s ease-out forwards;
+  }
+  
+  .fade-enter {
+    opacity: 0;
+  }
+  .fade-enter-active {
+    opacity: 1;
+    transition: opacity 200ms;
+  }
+  .fade-exit {
+    opacity: 1;
+  }
+  .fade-exit-active {
+    opacity: 0;
+    transition: opacity: 200ms;
+  }
+  
+  .prose-custom {
+    color: hsl(var(--foreground));
+    line-height: 1.7;
+  }
+  .prose-custom h1, .prose-custom h2, .prose-custom h3, .prose-custom h4, .prose-custom h5 {
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+  .prose-custom h1 { font-size: 1.875rem; margin-bottom: 1.5rem; }
+  .prose-custom h2 { font-size: 1.5rem; margin-top: 2.5em; margin-bottom: 1rem; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 0.5rem;}
+  .prose-custom h3 { font-size: 1.25rem; margin-top: 2em; margin-bottom: 1rem; }
+  .prose-custom h4 { font-size: 1.125rem; margin-top: 1.75em; margin-bottom: 0.75rem; color: hsl(var(--muted-foreground));}
+  .prose-custom h5 { font-size: 1rem; margin-top: 1.5em; margin-bottom: 0.5rem; font-weight: 700; color: hsl(var(--primary-strong)); }
+  
+  .prose-custom p, .prose-custom ul, .prose-custom ol {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose-custom strong {
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+  .prose-custom blockquote {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid hsl(var(--primary-border));
+    background-color: hsl(var(--primary-subtle));
+    color: hsl(var(--primary-strong));
+    border-radius: var(--radius);
+  }
+  .prose-custom blockquote p {
+    margin: 0;
+    font-weight: 500;
+  }
+  .prose-custom blockquote h5 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+  }
+  .prose-custom ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+  }
+  .prose-custom ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+  }
+  .prose-custom li > p {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .prose-custom code {
+    background-color: hsl(var(--primary-subtle));
+    color: hsl(var(--primary-strong));
+    font-weight: 600;
+    padding: 0.2em 0.5em;
+    margin: 0;
+    font-size: 85%;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+
+  /* A4 Page Preview */
+  .a4-page-container {
+    background-color: hsl(var(--accent));
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .a4-page {
+    background-color: white;
+    width: 210mm;
+    height: 297mm;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .a4-page iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  /* Scale down the entire preview on smaller screens to keep it visible */
+  @media (max-width: 900px) {
+    .a4-page-container {
+        padding: 1rem;
+    }
+    .a4-page {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 210/297;
+        min-height: 0;
+    }
+  }
+
+
+  @media print {
+    body {
+        margin: 0;
+        padding: 0;
+        border: none;
+        font-size: 11pt;
+        background-color: white !important;
+    }
+    
+    .no-print, #app-header, #app-stepper, #results-tabs, #app-footer {
+        display: none !important;
+    }
+
+    main.container, .max-w-screen-xl {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .printable-area {
+        display: block !important;
+        visibility: visible !important;
+    }
+    
+    .printable-area > div {
+        background-color: white !important;
+        border: none !important;
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+
+    div[class*="hidden"] {
+        display: none !important;
+    }
+    
+    .printable-area button {
+      display: none !important;
+    }
+    .a4-page-container {
+        padding: 0;
+        background-color: transparent;
+    }
+    .a4-page {
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+        height: auto;
+        margin: 0;
+    }
+    .a4-page iframe {
+        min-height: auto;
+    }
+  }
+</style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-background text-foreground">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

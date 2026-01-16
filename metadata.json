@@ -1,0 +1,8 @@
+{
+  "name": "AHA EMR Assistant",
+  "description": "한의사를 위한 AI 기반 EMR 어시스턴트입니다. 환자 관리부터 AI 진료 가이드라인 생성, 음성/이미지 기반 차팅, 심층 분석 리포트, 최종 EMR 및 환자 안내문 생성까지, 진료의 전 과정을 보조하여 업무 부담을 줄이고 진료의 질을 높입니다.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ]
+}
